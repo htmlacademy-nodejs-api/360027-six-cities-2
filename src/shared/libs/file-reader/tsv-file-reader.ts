@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { TSVSeparator } from '../../constants/tsv-separator.constant.js';
 import { Amenity, City, HousingType, Offer, UserType } from '../../types/index.js';
 import { FileReader } from './file-reader.interface.js';
@@ -56,24 +57,20 @@ function parseOffer(row: string): Offer {
 }
 
 export class TSVFileReader implements FileReader {
-  private rawData = '';
-
   constructor(
     private readonly filename: string
   ) {}
 
-  public read(): void {
-    this.rawData = readFileSync(this.filename, { encoding: 'utf-8' });
-  }
+  public async *read(): AsyncGenerator<Offer> {
+    const lines = createInterface({
+      input: createReadStream(this.filename),
+      crlfDelay: Infinity,
+    });
 
-  public toArray(): Offer[] {
-    if (!this.rawData) {
-      throw new Error('File was not read');
+    for await (const line of lines) {
+      if (line.trim()) {
+        yield parseOffer(line);
+      }
     }
-
-    return this.rawData
-      .trim()
-      .split(TSVSeparator.Row)
-      .map((row) => parseOffer(row));
   }
 }
