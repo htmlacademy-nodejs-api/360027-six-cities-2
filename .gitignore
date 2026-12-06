@@ -9,3 +9,7 @@
 .DS_Store
 coverage
 *.log
+
+# Сгенерированные тестовые данные (команда --generate)
+*.tsv
+!/mocks/mock-data.tsv

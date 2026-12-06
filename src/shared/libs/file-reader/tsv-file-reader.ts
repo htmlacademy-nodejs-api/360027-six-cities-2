@@ -1,12 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { TSVSeparator } from '../../constants/tsv-separator.constant.js';
 import { Amenity, City, HousingType, Offer, UserType } from '../../types/index.js';
 import { FileReader } from './file-reader.interface.js';
-
-const Separator = {
-  Row: '\n',
-  Column: '\t',
-  List: ';',
-} as const;
 
 function parseOffer(row: string): Offer {
   const [
@@ -30,7 +25,7 @@ function parseOffer(row: string): Offer {
     authorType,
     latitude,
     longitude,
-  ] = row.split(Separator.Column);
+  ] = row.split(TSVSeparator.Column);
 
   return {
     title,
@@ -38,7 +33,7 @@ function parseOffer(row: string): Offer {
     postDate: new Date(postDate),
     city: city as City,
     previewImage,
-    images: images.split(Separator.List),
+    images: images.split(TSVSeparator.List),
     isPremium: isPremium === 'true',
     isFavorite: isFavorite === 'true',
     rating: Number.parseFloat(rating),
@@ -46,7 +41,7 @@ function parseOffer(row: string): Offer {
     bedrooms: Number.parseInt(bedrooms, 10),
     maxAdults: Number.parseInt(maxAdults, 10),
     price: Number.parseInt(price, 10),
-    amenities: amenities.split(Separator.List) as Amenity[],
+    amenities: amenities.split(TSVSeparator.List) as Amenity[],
     author: {
       name: authorName,
       email: authorEmail,
@@ -78,7 +73,7 @@ export class TSVFileReader implements FileReader {
 
     return this.rawData
       .trim()
-      .split(Separator.Row)
+      .split(TSVSeparator.Row)
       .map((row) => parseOffer(row));
   }
 }
