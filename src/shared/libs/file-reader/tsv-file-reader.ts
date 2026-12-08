@@ -1,12 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { TSVSeparator } from '../../constants/tsv-separator.constant.js';
 import { Amenity, City, HousingType, Offer, UserType } from '../../types/index.js';
 import { FileReader } from './file-reader.interface.js';
-
-const Separator = {
-  Row: '\n',
-  Column: '\t',
-  List: ';',
-} as const;
 
 function parseOffer(row: string): Offer {
   const [
@@ -30,7 +26,7 @@ function parseOffer(row: string): Offer {
     authorType,
     latitude,
     longitude,
-  ] = row.split(Separator.Column);
+  ] = row.split(TSVSeparator.Column);
 
   return {
     title,
@@ -38,7 +34,7 @@ function parseOffer(row: string): Offer {
     postDate: new Date(postDate),
     city: city as City,
     previewImage,
-    images: images.split(Separator.List),
+    images: images.split(TSVSeparator.List),
     isPremium: isPremium === 'true',
     isFavorite: isFavorite === 'true',
     rating: Number.parseFloat(rating),
@@ -46,7 +42,7 @@ function parseOffer(row: string): Offer {
     bedrooms: Number.parseInt(bedrooms, 10),
     maxAdults: Number.parseInt(maxAdults, 10),
     price: Number.parseInt(price, 10),
-    amenities: amenities.split(Separator.List) as Amenity[],
+    amenities: amenities.split(TSVSeparator.List) as Amenity[],
     author: {
       name: authorName,
       email: authorEmail,
@@ -61,24 +57,20 @@ function parseOffer(row: string): Offer {
 }
 
 export class TSVFileReader implements FileReader {
-  private rawData = '';
-
   constructor(
     private readonly filename: string
   ) {}
 
-  public read(): void {
-    this.rawData = readFileSync(this.filename, { encoding: 'utf-8' });
-  }
+  public async *read(): AsyncGenerator<Offer> {
+    const lines = createInterface({
+      input: createReadStream(this.filename),
+      crlfDelay: Infinity,
+    });
 
-  public toArray(): Offer[] {
-    if (!this.rawData) {
-      throw new Error('File was not read');
+    for await (const line of lines) {
+      if (line.trim()) {
+        yield parseOffer(line);
+      }
     }
-
-    return this.rawData
-      .trim()
-      .split(Separator.Row)
-      .map((row) => parseOffer(row));
   }
 }

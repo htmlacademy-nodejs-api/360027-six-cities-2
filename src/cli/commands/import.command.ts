@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import chalk from 'chalk';
 import { TSVFileReader } from '../../shared/libs/file-reader/index.js';
 import { Command } from './command.interface.js';
@@ -7,7 +8,7 @@ export class ImportCommand implements Command {
     return '--import';
   }
 
-  public execute(...parameters: string[]): void {
+  public async execute(...parameters: string[]): Promise<void> {
     const [filename] = parameters;
 
     if (!filename) {
@@ -16,12 +17,19 @@ export class ImportCommand implements Command {
     }
 
     const fileReader = new TSVFileReader(filename);
+    let importedCount = 0;
 
     try {
-      fileReader.read();
-      const offers = fileReader.toArray();
-      console.info(chalk.green(`Импортировано предложений: ${offers.length}`));
-      console.info(offers);
+      for await (const offer of fileReader.read()) {
+        console.info(offer);
+        importedCount++;
+
+        if (process.stdout.writableNeedDrain) {
+          await once(process.stdout, 'drain');
+        }
+      }
+
+      console.info(chalk.green(`Импортировано предложений: ${importedCount}`));
     } catch (err: unknown) {
       console.error(chalk.red(`Не удалось импортировать данные из файла ${filename}`));
 

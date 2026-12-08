@@ -1,0 +1,59 @@
+{
+  "api": {
+    "titles": [
+      "Beautiful & luxurious studio at great location",
+      "Wood and stone place",
+      "Canal View Prinsengracht",
+      "Nice, cozy, warm big bed apartment",
+      "Penthouse with a view of the old town",
+      "Quiet room near the central station"
+    ],
+    "descriptions": [
+      "A quiet cozy and picturesque studio that hides behind a river by the unique lightness of Amsterdam.",
+      "Small cottage with a fireplace, ten minutes walk from the main square.",
+      "Bright apartment with large windows overlooking the canal. Perfect for a romantic weekend.",
+      "Spacious flat for a big family: two bedrooms, a full kitchen and a washing machine.",
+      "Top-floor penthouse with a private terrace and panoramic city views.",
+      "Simple and clean room for business travellers, close to public transport."
+    ],
+    "images": [
+      "apartment-01.jpg",
+      "apartment-02.jpg",
+      "apartment-03.jpg",
+      "apartment-small-03.jpg",
+      "apartment-small-04.jpg",
+      "room.jpg",
+      "room-small.jpg",
+      "studio-01.jpg"
+    ],
+    "users": [
+      {
+        "name": "Angelina",
+        "email": "angelina@six-cities.local",
+        "avatarPath": "avatar-angelina.jpg",
+        "type": "pro"
+      },
+      {
+        "name": "Max",
+        "email": "max@six-cities.local",
+        "avatarPath": "avatar-max.jpg",
+        "type": "regular"
+      },
+      {
+        "name": "Oliver",
+        "email": "oliver@six-cities.local",
+        "type": "pro"
+      },
+      {
+        "name": "Sophie",
+        "email": "sophie@six-cities.local",
+        "type": "regular"
+      },
+      {
+        "name": "Lucas",
+        "email": "lucas@six-cities.local",
+        "type": "regular"
+      }
+    ]
+  }
+}
