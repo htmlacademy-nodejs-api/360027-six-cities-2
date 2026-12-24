@@ -62,15 +62,18 @@ export class TSVFileReader implements FileReader {
   ) {}
 
   public async *read(): AsyncGenerator<Offer> {
-    const lines = createInterface({
-      input: createReadStream(this.filename),
-      crlfDelay: Infinity,
-    });
+    const input = createReadStream(this.filename);
+    const lines = createInterface({ input, crlfDelay: Infinity });
 
-    for await (const line of lines) {
-      if (line.trim()) {
-        yield parseOffer(line);
+    try {
+      for await (const line of lines) {
+        if (line.trim()) {
+          yield parseOffer(line);
+        }
       }
+    } finally {
+      lines.close();
+      input.destroy();
     }
   }
 }

@@ -15,10 +15,20 @@ convict.addFormat({
   },
 });
 
+function validateNonEmptyString(value: unknown): void {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error('must be a non-empty string');
+  }
+}
+
 export type RestSchema = {
   port: number;
   salt: string;
   dbHost: string;
+  dbUser: string;
+  dbPassword: string;
+  dbPort: number;
+  dbName: string;
 };
 
 export const REST_SCHEMA: convict.Schema<RestSchema> = {
@@ -30,11 +40,7 @@ export const REST_SCHEMA: convict.Schema<RestSchema> = {
   },
   salt: {
     doc: 'Salt for password hashing',
-    format: (value: unknown) => {
-      if (typeof value !== 'string' || value.trim().length === 0) {
-        throw new Error('must be a non-empty string');
-      }
-    },
+    format: validateNonEmptyString,
     env: 'SALT',
     default: null,
     sensitive: true,
@@ -43,6 +49,32 @@ export const REST_SCHEMA: convict.Schema<RestSchema> = {
     doc: 'IP address of the database server',
     format: 'ipaddress',
     env: 'DB_HOST',
+    default: null,
+  },
+  dbUser: {
+    doc: 'MongoDB administrator username',
+    format: validateNonEmptyString,
+    env: 'DB_USER',
+    default: null,
+    sensitive: true,
+  },
+  dbPassword: {
+    doc: 'MongoDB administrator password',
+    format: validateNonEmptyString,
+    env: 'DB_PASSWORD',
+    default: null,
+    sensitive: true,
+  },
+  dbPort: {
+    doc: 'MongoDB port',
+    format: 'strict-port',
+    env: 'DB_PORT',
+    default: null,
+  },
+  dbName: {
+    doc: 'MongoDB database name',
+    format: validateNonEmptyString,
+    env: 'DB_NAME',
     default: null,
   },
 };
